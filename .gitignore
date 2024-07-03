@@ -26,3 +26,4 @@ pathcrawler_*
 /tests/hyperlabels/oracle/dune
 /tests/labels/oracle/dune
 /.lint/
+frama-c-lannotate.opam
