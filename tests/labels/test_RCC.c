@@ -81,7 +81,7 @@ int integrity[SIZE];
 
 secbool inline check_code_integrity(){
     int sum=0;
-    /*@ loop pragma UNROLL SIZE+1, "completely";*/
+    /*@ loop unfold SIZE+1, "completely";*/
     for(int i = 0; i < SIZE; i++)
         sum += integrity[i];
     if(sum == SUM) return sectrue;
