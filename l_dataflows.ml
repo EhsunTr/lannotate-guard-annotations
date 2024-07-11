@@ -382,7 +382,9 @@ class visit_use state stmt = object(_)
 end
 
 (** Part 4- of the heading comment *)
-module Dataflow (B : sig val bounded : bool end) = struct
+module Dataflow (B : sig val bounded : bool end):
+  Interpreted_automata.Domain with type t = t =
+struct
 
   type nonrec t = t
 
@@ -439,8 +441,8 @@ module Dataflow (B : sig val bounded : bool end) = struct
 
   let widen a b =
     let c = join a b in
-    if is_equal a c then None
-    else Some c
+    if is_equal a c then Interpreted_automata.Fixpoint
+    else Interpreted_automata.Widening c
 
   (** Part 4- b) of the heading comment *)
   let do_def ?(local=false) v offset stmt = function
@@ -481,9 +483,9 @@ module Dataflow (B : sig val bounded : bool end) = struct
   (** Function called for each stmt and propagating new states to each succs of
       stmt
   *)
-  let transfer t state =
+  let transfer _ edge state =
     let open Interpreted_automata in
-    match t with
+    match edge.edge_transition with
     | Skip | Prop _ | Enter _ | Leave _ | Return (None,_) -> Some state
     | Return (Some e, stmt)
     | Guard (e, _, stmt) ->
