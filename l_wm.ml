@@ -94,7 +94,9 @@ class mutationVisitor mk_label = object(self)
     | Lval(_l) ->
       if !absOption = true then begin
         let zeroExp = Exp_builder.mk (Const (CInt64(Integer.of_int(0),IInt,None))) in
-        let labelExp = Exp_builder.mk (BinOp (Lt, e, zeroExp, intType)) in
+        let labelExp =
+          Exp_builder.mk (BinOp (Lt, e, zeroExp, Cil_const.intType))
+        in
         self#makeLabel labelExp "ABS"
       end
     | _ -> ()

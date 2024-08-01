@@ -79,7 +79,7 @@ class visitor mk_label = object(self)
     let kf = Option.get self#current_kf in
     let fdec = Kernel_function.get_definition kf in
     let name = "lannot_mut_"^string_of_int (self#next()) in
-    let vi = Cil.makeTempVar ~name fdec Cil.intType in
+    let vi = Cil.makeTempVar ~name fdec Cil_const.intType in
     self#add_to_seen vi;
     to_add <- vi :: to_add;
     vi

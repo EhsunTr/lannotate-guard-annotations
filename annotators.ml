@@ -87,9 +87,16 @@ let mutated = ref None
 let label_function_vinfo = ref None
 
 let init_builtins () =
-  pc_label := Some (Cil.makeGlobalVar "pc_label" (TFun(Cil.voidType, None, false, [])));
-  pc_label_bindings := Some (Cil.makeGlobalVar "pc_label_bindings" (TFun(Cil.voidType, None, false, [])));
-  mutated := Some (Cil.makeGlobalVar "mutated" (TFun(Cil.intType, None, false, [])));
+  pc_label :=
+    Some (
+      Cil.makeGlobalVar "pc_label" (TFun(Cil_const.voidType, None, false, [])));
+  pc_label_bindings :=
+    Some (
+      Cil.makeGlobalVar "pc_label_bindings"
+        (TFun(Cil_const.voidType, None, false, [])));
+  mutated :=
+    Some (
+      Cil.makeGlobalVar "mutated" (TFun(Cil_const.intType, None, false, [])));
   label_function_vinfo := !pc_label
 
 let annotate_with annotator ?(id=next) ?(collect=nocollect) ast =

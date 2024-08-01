@@ -93,7 +93,7 @@ let outter mk_label = object(self)
   method private mkSeq loc =
     let id_seq = Annotators.getCurrentLabelId () + 1 in (* sequence id *)
     let vInfo = Cil.makeVarinfo false false
-        ("__SEQ_STATUS_"^ string_of_int id_seq) Cil.intType
+        ("__SEQ_STATUS_"^ string_of_int id_seq) Cil_const.intType
     in
     let use = self#mk_comp vInfo (Exp_builder.one ()) in
     let lbl_use = mk_label use [] loc in

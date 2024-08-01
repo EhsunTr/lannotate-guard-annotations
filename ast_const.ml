@@ -59,7 +59,7 @@ module Exp_builder = struct
     Cil.new_exp ~loc (Lval (Cil.mkMem ~addr ~off))
 
   let lnot ?(loc=unk_loc) e =
-    Cil.new_exp ~loc (UnOp (LNot, e, Cil.intType))
+    Cil.new_exp ~loc (UnOp (LNot, e, Cil_const.intType))
 
   let neg ?(loc=unk_loc) e =
     let oldt = Cil.typeOf e in

@@ -231,7 +231,7 @@ class visit_defuse ~annot_bound (defs_set,uses_set) current_stmt kf
   val mutable visited = []
 
   (** Create a new varinfo *)
-  method private init_vinfo ?(typ=Cil.intType) name =
+  method private init_vinfo ?(typ=Cil_const.intType) name =
     Cil.makeVarinfo false false name typ
 
   (** Create a statement : vi = value; *)
