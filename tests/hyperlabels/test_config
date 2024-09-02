@@ -2,4 +2,4 @@ LOG: @PTEST_NAME@_labels.c
 LOG: @PTEST_NAME@_labels.labels
 LOG: @PTEST_NAME@_labels.hyperlabels
 OPT: -lannot-share @PTEST_SHARE_DIR@ -lannot-o @PTEST_RESULT@/@PTEST_NAME@_labels.c
-PLUGIN: lannotate,postdominators
+PLUGIN: lannotate

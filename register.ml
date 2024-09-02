@@ -24,7 +24,7 @@ open Utils
 
 let add_label_support () =
   let hfile = Format.asprintf "%a" Filepath.Normalized.pp_abs
-      (Options.Share.get_file ~mode:`Must_exist "labels.h")
+      (Options.Share.get_file "labels.h")
   in
   Kernel.CppExtraArgs.append_before ["-include "^hfile]
 

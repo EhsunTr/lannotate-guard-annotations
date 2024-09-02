@@ -181,7 +181,7 @@ let rec trunc_fields offset =
     Try to find a match (V', S2) in Uses such that
     V equals V' and S1 post-dominate S2
 *)
-let is_equivalent varofst stmt kf uses =
+let is_equivalent varofst stmt uses =
   Use.Set.exists (fun (varofst',stmtUse) ->
       let eq = VarOfst.equal varofst' varofst in
       (* Our dataflow analysis garanty that uses in state always dominate the
@@ -189,7 +189,7 @@ let is_equivalent varofst stmt kf uses =
       if eq && not (Dominators.dominates stmtUse stmt) then
         Options.fatal "Discrepancy: This should not happen";
       eq &&
-      Postdominators.is_postdominator kf ~opening:stmtUse ~closing:stmt
+      Dominators.postdominates stmt stmtUse
     ) uses
 
 (** Consider uses of V in an expression only once.
@@ -223,7 +223,7 @@ let unk_loc = Location.unknown
 (***********************************)
 
 (** Perform the part 5- of the heading comment *)
-class visit_defuse ~annot_bound (defs_set,uses_set) current_stmt kf
+class visit_defuse ~annot_bound (defs_set,uses_set) current_stmt
     (mk_label: exp -> 'a list -> location -> stmt) to_add_fun = object(self)
   inherit Visitor.frama_c_inplace
 
@@ -349,7 +349,7 @@ class visit_defuse ~annot_bound (defs_set,uses_set) current_stmt kf
         in
         if not (Def.Set.is_empty all_varofst_defs) then
           if not (Options.CleanEquiv.get ())
-          || not (is_equivalent varofst current_stmt kf uses_set) then
+          || not (is_equivalent varofst current_stmt uses_set) then
             Def.Set.iter (self#mkSeq expr.eloc) all_varofst_defs;
       end;
       Cil.DoChildren
@@ -536,11 +536,11 @@ let do_function ~annot_bound kf mk_label to_add_fun =
       begin
         match stmt.skind with
         | Instr i when not (Utils.is_label i) ->
-          ignore(Cil.visitCilStmt (new visit_defuse ~annot_bound t stmt kf mk_label to_add_fun :> Cil.cilVisitor) stmt);
+          ignore(Cil.visitCilStmt (new visit_defuse ~annot_bound t stmt mk_label to_add_fun :> Cil.cilVisitor) stmt);
         | Return (Some e,_)
         | If (e,_,_,_)
         | Switch (e,_,_,_) ->
-          ignore(Cil.visitCilExpr (new visit_defuse ~annot_bound t stmt kf mk_label to_add_fun :> Cil.cilVisitor) e);
+          ignore(Cil.visitCilExpr (new visit_defuse ~annot_bound t stmt mk_label to_add_fun :> Cil.cilVisitor) e);
         | _ -> ()
       end
   in
