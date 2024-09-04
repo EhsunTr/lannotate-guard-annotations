@@ -167,8 +167,47 @@ module RegisterWithExtraTags (A : ANNOTATOR_WITH_EXTRA_TAGS) = struct
   let () = register_annotator self
 end
 
+module CalledFunsState =
+  State_builder.Option_ref
+    (Cil_datatype.Kf.Set)
+    (struct
+      let name = "Annotators.CalledFuns"
+      let dependencies = [Callgraph.Cg.self; Globals.Functions.self]
+    end)
+
+(** Returns the set of functions called from to_check. *)
+let allCallees (to_check : Cil_datatype.Kf.Set.t)  =
+  (* Iterates on [to_check] callees and accumumates them in [acc]. *)
+  let rec foldOnCallees acc to_check =
+    match to_check with
+    | [] -> acc
+    | kf :: tl ->
+      let acc = Cil_datatype.Kf.Set.add kf acc in
+      (* Adding kf's callees to the functions to check. *)
+      let more_to_check = ref [] in
+      Callgraph.Uses.iter_on_callees
+        (fun k ->
+           if not @@ Cil_datatype.Kf.Set.mem k acc then
+             more_to_check := k :: !more_to_check
+        )
+        kf;
+      foldOnCallees acc (tl @ !more_to_check)
+  in
+  foldOnCallees
+    Cil_datatype.Kf.Set.empty
+    (Cil_datatype.Kf.Set.elements to_check)
+
+let getCallees () =
+  CalledFunsState.memo begin fun () ->
+    allCallees @@ Options.DoWithCalled.get ()
+  end
+
 let shouldInstrumentFun fun_varinfo =
-  let do_names = Options.DoFunctionNames.get () in
+  let do_names =
+    Cil_datatype.Kf.Set.union
+      (Options.DoFunctionNames.get ())
+      (getCallees ())
+  in
   let skip_names = Options.SkipFunctionNames.get () in
   let f (kf : Cil_datatype.Kf.Set.elt ) =
     (Cil_datatype.Kf.vi kf).vname =  fun_varinfo.vname

@@ -36,6 +36,9 @@ module Simplify: Parameter_sig.Bool
 (** value of option [-lannot-functions] *)
 module DoFunctionNames: Parameter_sig.Kernel_function_set
 
+(** value of option [-lannot-called] *)
+module DoWithCalled: Parameter_sig.Kernel_function_set
+
 (** value of option [-lannot-skip-functions] *)
 module SkipFunctionNames: Parameter_sig.Kernel_function_set
 
