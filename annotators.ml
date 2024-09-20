@@ -175,32 +175,30 @@ module CalledFunsState =
       let dependencies = [Callgraph.Cg.self; Globals.Functions.self]
     end)
 
-(** Returns the set of functions called from to_check. *)
+(** Return a set of functions containing to_check and all the functions
+    syntactically called from them. *)
 let allCallees (to_check : Cil_datatype.Kf.Set.t)  =
-  (* Iterates on [to_check] callees and accumumates them in [acc]. *)
   let rec foldOnCallees acc to_check =
     match to_check with
     | [] -> acc
     | kf :: tl ->
       let acc = Cil_datatype.Kf.Set.add kf acc in
       (* Adding kf's callees to the functions to check. *)
-      let more_to_check = ref [] in
-      Callgraph.Uses.iter_on_callees
-        (fun k ->
-           if not @@ Cil_datatype.Kf.Set.mem k acc then
+      let more_to_check = ref tl in
+      Callgraph.Uses.iter_on_callees (fun k ->
+           if not (Cil_datatype.Kf.Set.mem k acc) then
              more_to_check := k :: !more_to_check
-        )
-        kf;
-      foldOnCallees acc (tl @ !more_to_check)
+        ) kf;
+      foldOnCallees acc !more_to_check
   in
   foldOnCallees
     Cil_datatype.Kf.Set.empty
     (Cil_datatype.Kf.Set.elements to_check)
 
 let getCallees () =
-  CalledFunsState.memo begin fun () ->
-    allCallees @@ Options.DoWithCalled.get ()
-  end
+  CalledFunsState.memo (fun () ->
+      Options.DoWithCalled.get () |> allCallees
+    )
 
 let shouldInstrumentFun fun_varinfo =
   let do_names =
