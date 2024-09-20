@@ -1,0 +1,6 @@
+[kernel] Parsing test_functions_callees.i (no preprocessing)
+[lannot] apply annotations for FC
+[lannot] write modified C file (to ./test_functions_callees_labels.c)
+[lannot] write label data (to ./test_functions_callees_labels.labels)
+[lannot] 5 labels created
+[lannot] finished

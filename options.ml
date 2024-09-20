@@ -60,6 +60,14 @@ module DoFunctionNames = Kernel_function_set (struct
     let help = "filter by function names (disabled by default)"
   end)
 
+module DoWithCalled = Kernel_function_set (struct
+    let arg_name = "funs"
+    let option_name = "-lannot-with-called"
+    let help =
+      "filter by function names but also annot functions syntactically called \
+       by them (disabled by default)"
+  end)
+
 module SkipFunctionNames = Kernel_function_set (struct
     let arg_name = "funs"
     let option_name = "-lannot-skip-functions"
@@ -71,7 +79,6 @@ module DoVariableNames = String_set (struct
     let option_name = "-lannot-vars"
     let help = "filter by variable names (disabled by default)"
   end)
-
 
 module SkipVariableNames = String_set (struct
     let arg_name = "vars"
