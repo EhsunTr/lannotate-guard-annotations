@@ -186,8 +186,8 @@ let allCallees (to_check : Cil_datatype.Kf.Set.t)  =
       (* Adding kf's callees to the functions to check. *)
       let more_to_check = ref tl in
       Callgraph.Uses.iter_on_callees (fun k ->
-           if not (Cil_datatype.Kf.Set.mem k acc) then
-             more_to_check := k :: !more_to_check
+          if not (Cil_datatype.Kf.Set.mem k acc) then
+            more_to_check := k :: !more_to_check
         ) kf;
       foldOnCallees acc !more_to_check
   in
