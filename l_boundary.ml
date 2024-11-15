@@ -27,8 +27,8 @@ open Ast_const
    We create a label for each bound, plus a label for zero (which is
    min for unsigned types) *)
 let mk_bounds mk_label (loc:location) (exp:exp) : stmt list =
-  match Cil.typeOf exp with
-  | TInt (kind, _) ->
+  match (Cil.typeOf exp).tnode with
+  | TInt kind ->
     Utils.get_bounds kind |>
     List.map (fun (op,exp') ->
         mk_label (Exp_builder.binop op exp exp') [] loc

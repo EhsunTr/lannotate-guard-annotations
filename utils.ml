@@ -105,8 +105,8 @@ let is_boolean e =
   Options.debug ~level:3 "is boolean? @[%a@]@." Cil_printer.pp_exp e;
   match e.enode with
   (* C99 _Bool type *)
-  | BinOp (_, _, _, TInt (IBool, _))
-  | UnOp (_, _, TInt (IBool, _))
+  | BinOp (_, _, _, { tnode = TInt IBool })
+  | UnOp (_, _, { tnode = TInt IBool })
 
   (* Use of logical operators or relational operators *)
   | BinOp ((LAnd|LOr|Lt|Gt|Le|Ge|Eq|Ne), _, _, _)

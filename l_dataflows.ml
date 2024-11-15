@@ -308,9 +308,9 @@ class visit_defuse ~annot_bound (defs_set,uses_set) current_stmt
   (** Create a def-use sequence for the given def and bounds *)
   method private mkSeq loc def =
     let _,(vi,offset),_ = def in
-    match Cil.typeOfLval (Var vi, offset) |> Cil.unrollType with
-    | TInt (kind, _)
-    | TEnum ({ekind = kind}, _) when annot_bound ->
+    match (Cil.typeOfLval (Var vi, offset) |> Cil.unrollType).tnode with
+    | TInt kind
+    | TEnum {ekind = kind} when annot_bound ->
       Utils.get_bounds kind
       |> List.iter (fun b -> self#mkSeq_aux loc def (Some b))
     | _ when annot_bound -> ()

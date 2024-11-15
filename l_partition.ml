@@ -35,8 +35,8 @@ open Ast_const
 let rec partition_lval ~depth ~width ~(emit: exp -> unit) typ lval =
   Options.debug "partitioning l-value @[%a@] : @[%a@] (max_depth=%d)" Printer.pp_lval (lval ()) Printer.pp_typ typ depth;
   if depth >= 0 then
-    match typ with
-    | TVoid _ | TFun _ ->
+    match typ.tnode with
+    | TVoid | TFun _ ->
       (* cannot do anything at this depth *)
       ()
     (* "Expressible" type *)
@@ -46,12 +46,12 @@ let rec partition_lval ~depth ~width ~(emit: exp -> unit) typ lval =
       partition_exp ~depth ~width ~emit typ exp
 
     (* Named type *)
-    | TNamed (typ,_) ->
+    | TNamed typ ->
       (* Compound type maybe named, so unwrap it here *)
       partition_lval ~depth ~width ~emit typ.ttype lval
 
     (* Structure or union (does not make much sense on union) *)
-    | TComp (comp, _) ->
+    | TComp comp ->
       let i = ref (-1) in
       let onfield field =
         incr i;
@@ -65,7 +65,7 @@ let rec partition_lval ~depth ~width ~(emit: exp -> unit) typ lval =
       end
 
     (* Array length provided *)
-    | TArray (typ, Some length, _) ->
+    | TArray (typ, Some length) ->
       begin match Cil.isInteger length with
         | Some l ->
           (* Constant length *)
@@ -87,12 +87,12 @@ let rec partition_lval ~depth ~width ~(emit: exp -> unit) typ lval =
           done
       end
 
-    | TArray (typ, None, _) ->
+    | TArray (typ, None) ->
       (* unknown size: let's check the first element *)
       let lval' () = Cil.addOffsetLval (Index (Exp_builder.zero (), NoOffset)) (lval ()) in
       partition_lval ~depth:(depth-1) ~width ~emit typ lval'
 
-    | TBuiltin_va_list _ ->
+    | TBuiltin_va_list ->
       failwith "Builtin va list not supported by partition_lval"
 
 (**
@@ -103,10 +103,10 @@ let rec partition_lval ~depth ~width ~(emit: exp -> unit) typ lval =
 and partition_exp ~depth ~width ~(emit : exp -> unit) typ exp =
   Options.debug "partitioning expression @[%a@] : @[%a@] (max_depth=%d)" Printer.pp_exp (exp ()) Printer.pp_typ typ depth;
   if depth >= 0 then
-    match typ with
+    match typ.tnode with
 
     (* Unsigned integers *)
-    | TInt ((IUChar|IUShort|IUInt|IULong|IULongLong|IBool),_) ->
+    | TInt (IUChar|IUShort|IUInt|IULong|IULongLong|IBool) ->
       List.iter emit [
         Exp_builder.binop Eq (exp ()) (Exp_builder.zero ());
         Exp_builder.binop Ne (exp ()) (Exp_builder.zero ())
@@ -121,7 +121,7 @@ and partition_exp ~depth ~width ~(emit : exp -> unit) typ exp =
       ]
 
     (* Pointers *)
-    | TPtr (typ, _) ->
+    | TPtr typ ->
       emit (Exp_builder.binop Eq (exp ()) (Exp_builder.zero ()));
       emit (Exp_builder.binop Ne (exp ()) (Exp_builder.zero ()));
       let emit' cond = emit (Exp_builder.binop LAnd (Exp_builder.binop Ne (exp ()) (Exp_builder.zero ())) cond) in
@@ -129,20 +129,20 @@ and partition_exp ~depth ~width ~(emit : exp -> unit) typ exp =
       partition_lval ~depth:(depth-1) ~width ~emit:emit' typ lval'
 
     (* Named type *)
-    | TNamed (ti,_) ->
+    | TNamed ti ->
       partition_exp ~depth ~width ~emit ti.ttype exp
 
     (* Enumeration *)
-    | TEnum (enum,_) ->
+    | TEnum enum ->
       let onitem item =
         emit (Exp_builder.binop Eq (exp ()) (Cil.copy_exp item.eival));
       in
       List.iter onitem enum.eitems
 
-    | TVoid _ | TFun _ | TComp _ | TArray _ ->
+    | TVoid | TFun _ | TComp _ | TArray _ ->
       assert false
 
-    | TBuiltin_va_list _ ->
+    | TBuiltin_va_list ->
       failwith "Builtin va list not supported by partition_exp"
 
 
