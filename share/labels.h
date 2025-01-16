@@ -2,7 +2,7 @@
 /*                                                                        */
 /*  This file is part of the Frama-C's Lannotate plug-in.                 */
 /*                                                                        */
-/*  Copyright (C) 2012-2022                                               */
+/*  Copyright (C) 2012-2025                                               */
 /*    CEA (Commissariat à l'énergie atomique et aux énergies              */
 /*         alternatives)                                                  */
 /*                                                                        */
