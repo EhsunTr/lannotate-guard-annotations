@@ -77,8 +77,10 @@ let extract_global_vars file =
   let module S = Cil_datatype.Varinfo.Set in
   let f acc global =
     match global with
-    | GVar (vi,_,_) -> if Cil.isFunctionType vi.vtype then acc else S.add vi acc
-    | GVarDecl (vi,_) -> if Cil.isFunctionType vi.vtype then acc else S.add vi acc
+    | GVar (vi,_,_) ->
+      if Ast_types.is_fun vi.vtype then acc else S.add vi acc
+    | GVarDecl (vi,_) ->
+      if Ast_types.is_fun vi.vtype then acc else S.add vi acc
     | _ -> acc
   in
   let globals = Cil.foldGlobals file f S.empty in
