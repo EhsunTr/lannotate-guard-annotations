@@ -63,7 +63,6 @@ module VarOfst =
   Datatype.Pair_with_collections
     (Varinfo)
     (Offset)
-    (struct let module_name = "L_dataflow.VarOfst" end)
 
 (** Used to represent a definition *)
 module Def =
@@ -71,14 +70,12 @@ module Def =
     (Datatype.Int) (* Unique ID for each different definition of VarOfst *)
     (VarOfst)      (* Store varinfo and truncated offset of this definition *)
     (Kinstr)       (* KGlobal for function's parameters, KStmt otherwise *)
-    (struct let module_name = "L_dataflow.Def" end)
 
 (** Used to represent a use *)
 module Use =
   Datatype.Pair_with_collections
     (VarOfst)      (* Store varinfo and truncated offset of this use  *)
     (Stmt)         (* Use's statement *)
-    (struct let module_name = "L_dataflow.Use" end)
 
 (** Module to add 2 tool functions *)
 module Listtbl (T : Hashtbl.S) = struct
