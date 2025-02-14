@@ -157,7 +157,7 @@ class visitor mk_label = object(self)
   (* Handles inlined block to avoid annotating them *)
   method! vblock b =
     if not (Options.InlinedBlock.get ())
-    && Ast_attributes.(has_attribute frama_c_inlined b.battrs) then begin
+    && Ast_attributes.(exists frama_c_inlined b.battrs) then begin
       Stack.push true is_inlined_block;
       Cil.DoChildrenPost (fun b' ->
           ignore(Stack.pop is_inlined_block);
