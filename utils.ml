@@ -31,7 +31,8 @@ let print_std_includes fmt globs =
     in
     let add_file acc g =
       let attrs = Cil_datatype.Global.attr g in
-      List.fold_left extract_file acc (Ast_attributes.find_attribute "fc_stdlib" attrs)
+      List.fold_left extract_file acc
+        (Ast_attributes.find_params "fc_stdlib" attrs)
     in
     let includes = List.fold_left add_file Datatype.String.Set.empty globs in
     let print_one_include s = Format.fprintf fmt "#include \"%s\"@." s in
