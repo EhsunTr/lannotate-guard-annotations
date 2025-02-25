@@ -257,7 +257,7 @@ class visitExp = object(self)
       ignore (Visitor.visitFramacExpr (self :> Visitor.frama_c_visitor) e1);
       ignore (Visitor.visitFramacExpr (self :> Visitor.frama_c_visitor) e2);
       let e = binop MinusA e1 e2 in
-      let isInt = Cil.isIntegralType (Cil.typeOf e) in
+      let isInt = Ast_types.is_integral (Cil.typeOf e) in
       if isInt then begin
         begin match op with
           | Lt ->

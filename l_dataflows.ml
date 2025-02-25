@@ -282,8 +282,10 @@ class visit_defuse ~annot_bound (defs_set,uses_set) current_stmt
           if Def.Hashtbl.mem postpone_def def then
             Def.Hashtbl.find postpone_def def, []
           else begin
-            let tmp_vInfo = self#init_vinfo
-                ~typ:(Cil.typeRemoveAttributes ["const"] @@ Cil.typeOfLval (Var vi, offset))
+            let vt = Cil.typeOfLval (Var vi, offset) in
+            let tmp_vInfo =
+              self#init_vinfo
+                ~typ:(Ast_types.remove_attributes ["const"] vt)
                 (mk_name ~pre:seq_tmp_prefix vi.vname id_seq)
             in
             Def.Hashtbl.add postpone_def def tmp_vInfo;
@@ -305,7 +307,7 @@ class visit_defuse ~annot_bound (defs_set,uses_set) current_stmt
   (** Create a def-use sequence for the given def and bounds *)
   method private mkSeq loc def =
     let _,(vi,offset),_ = def in
-    match (Cil.typeOfLval (Var vi, offset) |> Cil.unrollType).tnode with
+    match (Cil.typeOfLval (Var vi, offset) |> Ast_types.unroll).tnode with
     | TInt kind
     | TEnum {ekind = kind} when annot_bound ->
       Utils.get_bounds kind
