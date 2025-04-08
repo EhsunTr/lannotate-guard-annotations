@@ -482,7 +482,7 @@ struct
   (** Function called for each stmt and propagating new states to each succs of
       stmt
   *)
-  let transfer _ edge state =
+  let transfer (_,edge,_) state =
     let open Interpreted_automata in
     match edge.edge_transition with
     | Skip | Prop _ | Enter _ | Leave _ | Return (None,_) -> Some state
