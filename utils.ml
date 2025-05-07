@@ -86,7 +86,7 @@ let extract_global_vars file =
   let globals = Cil.foldGlobals file f S.empty in
   S.elements globals
 
-let print_file_path origine_loc = (Filepath.Normalized.to_pretty_string ((fst origine_loc).Filepath.pos_path))
+let print_file_path origine_loc = (Filepath.to_pretty_string ((fst origine_loc).Filepath.pos_path))
 
 let mk_call ?(loc=Cil_datatype.Location.unknown) ?result fvinfo args =
   let vinfo_exp = Exp_builder.var ~loc (Option.get fvinfo) in

@@ -23,7 +23,7 @@
 open Utils
 
 let add_label_support () =
-  let hfile = Format.asprintf "%a" Filepath.Normalized.pp_abs
+  let hfile = Format.asprintf "%a" Filepath.pp_abs
       (Options.Share.get_file "labels.h")
   in
   Kernel.CppExtraArgs.append_before ["-include "^hfile]
@@ -50,7 +50,7 @@ let compute_outfile opt files =
     if files = [] then
       "a_labels.out"
     else
-      let base = Filepath.Normalized.to_pretty_string (List.hd files) in
+      let base = Filepath.to_pretty_string (List.hd files) in
       (* TODO check if it's not better to take the last filename *)
       let prefix = Filename.chop_extension base in
       let len_prefix = String.length prefix in
