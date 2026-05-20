@@ -756,7 +756,7 @@ let gen_hyperlabels_racc = ref (fun () ->
 let gen_labels_gicc_for mk_label whole part =
   let loc = whole.eloc in
   (* Compute negative and positive Shannon's factors wrt to part *)
-  let factor0 = replace ~whole ~part ~repl:(zero ()) in
+  let factor0 = replace ~whole ~part ~repl:(one ()) in
   let factor1 = replace ~whole ~part ~repl:(one ()) in
   (* Check the inactivity of part *)
   let inactive = iff factor0 factor1 in
